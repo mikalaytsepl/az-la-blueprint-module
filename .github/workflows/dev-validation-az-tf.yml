@@ -1,0 +1,62 @@
+name: "Basic validation for az tf modules"
+run-name: "Validation run for ${{github.action_repository}}"
+
+on:
+    workflow_dispatch:
+    push:
+        branches: [main]
+
+permissions:
+    contents: read
+
+jobs:
+    security:
+        runs-on: ubuntu-latest
+        name: "Security checks"
+        steps:
+            - name: "Checkout repo"
+              uses: actions/checkout@v6
+
+            - name: "Gitleaks scan"
+              uses: gitleaks/gitleaks-action@v3
+              env:
+                GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+
+            - name: "Trivy scan for IaC"
+              uses: aquasecurity/trivy-action@v0.36.0
+              with:
+                scan-type: config
+                scan-ref: .
+                exit-code: "1"
+                severity: HIGH,CRITICAL
+
+    formatting:
+        runs-on: ubuntu-latest
+        name: "Formatting and linting"
+        steps:
+            - name: "Checkout repo"
+              uses: actions/checkout@v6
+
+            - name: "Setup terraform"
+              uses: hashicorp/setup-terraform@v4
+
+            - name: "Terraform fmt"
+              run: terraform fmt -check -diff -recursive
+              continue-on-error: true
+            
+            - name: "Terraform validate"
+              run: terraform validate -no-color
+
+            - name: "Setup and run tflint"
+              uses: terraform-linters/tflint@v6
+              with:
+                tflint_version: v0.52.0
+                cache: true
+            
+            - name: "Init tflint"
+              run: tflint --init
+              env:
+                GITHUB_TOKEN: ${{ github.token }}
+
+            - name: run linter
+              run: tflint -f compact
