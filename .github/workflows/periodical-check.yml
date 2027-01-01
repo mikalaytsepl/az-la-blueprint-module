@@ -1,0 +1,31 @@
+name: "Fresh lint rules check"
+
+on:
+    workflow_dispatch:
+    schedule:
+        - cron: "0 17 * * 5"
+
+permissions:
+    contents: read
+
+jobs:
+    secscan:
+        runs-on: ubuntu-latest
+        name: "Trivy scan to run once in a while"
+        steps:
+            - name: "Checkout the thing"
+              uses: actions/checkout@v6
+
+            - name: "Setup and run tflint"
+              uses: terraform-linters/tflint@v6
+              with:
+                tflint_version: v0.52.0
+                cache: true
+
+            - name: "Init tflint"
+              run: tflint --init
+              env:
+                GITHUB_TOKEN: ${{ github.token }}
+
+            - name: run linter
+              run: tflint --recursive -f compact
