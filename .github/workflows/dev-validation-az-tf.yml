@@ -1,5 +1,5 @@
 name: "Basic validation for az tf modules"
-run-name: "Validation run for ${{github.action_repository}}"
+run-name: "Validation stuff for the changes"
 
 on:
     workflow_dispatch:
@@ -39,6 +39,9 @@ jobs:
 
             - name: "Setup terraform"
               uses: hashicorp/setup-terraform@v4
+
+            - name: "Init without backend"
+              run: terraform init -backend=false
 
             - name: "Terraform fmt"
               run: terraform fmt -check -diff -recursive
