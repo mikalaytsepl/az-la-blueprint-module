@@ -48,10 +48,10 @@ jobs:
               run: terraform validate -no-color
 
             - name: "Setup and run tflint"
-              uses: terraform-linters/tflint@v6
+              uses: terraform-linters/setup-tflint@v6
               with:
-                tflint_version: v0.52.0
-                cache: true
+                tflint_version: latest
+                cache: true # plugins caching
             
             - name: "Init tflint"
               run: tflint --init
